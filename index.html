@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>地球物理資料分析與視覺化平台</title>
+    <!-- 引入 MathJax 用於顯示數學公式 -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --bg-color: #f8f9fa;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; /* 參考你的Blog字體設定 */
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1.5rem 0;
+            text-align: center;
+        }
+
+        nav {
+            background-color: #34495e;
+            padding: 10px 0;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            color: var(--accent-color);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 0 20px;
+            background: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            padding-bottom: 40px;
+        }
+
+        section {
+            margin-bottom: 40px;
+            padding-top: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        h2 {
+            color: var(--primary-color);
+            border-left: 5px solid var(--accent-color);
+            padding-left: 10px;
+        }
+
+        h3 {
+            color: #555;
+        }
+
+        /* 數學公式區塊樣式 */
+        .math-box {
+            background-color: #f1f8ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #d1e7dd;
+        }
+
+        /* iframe 嵌入樣式 */
+        .iframe-container {
+            position: relative;
+            width: 100%;
+            height: 800px; /* 高度可依需求調整 */
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--accent-color);
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background-color: #2980b9;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background-color: var(--primary-color);
+            color: white;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>地球物理資料分析與視覺化整合平台</h1>
+    <p>整合 Seismic Refraction, ObsPy, PyGMT 與 Gravity Analysis</p>
+</header>
+
+<nav>
+    <a href="#theory">震波理論推導</a>
+    <a href="#obspy">地震波分析 (ObsPy)</a>
+    <a href="#gravity">重力修正 (Gravity)</a>
+    <a href="#pygmt">板塊繪圖 (PyGMT)</a>
+</nav>
+
+<div class="container">
+
+    <!-- 第一部分：理論推導 (來自 PDF) -->
+    <section id="theory">
+        <h2>1. 震波折射理論推導 (Seismic Refraction)</h2>
+        <p>本節探討雙層地層模型中的走時公式與交錯距離 ($X_{cr}$) 的推導。</p>
+        
+        <h3>基本走時公式</h3>
+        <p>對於一個包含上層速度 $V_1$、下層速度 $V_2$ 且地層厚度為 $h$ 的模型，折射波的總走時 $T$ 由三部分組成：下降段、水平段與上升段。</p>
+        
+        <div class="math-box">
+            $$ T = \frac{2h \cos \theta}{V_1} + \frac{X}{V_2} $$
+        </div>
+        <ul>
+            <li>$X$: 水平總距離</li>
+            <li>$V_1$: 第一層地層速度</li>
+            <li>$V_2$: 第二層地層速度</li>
+            <li>$h$: 地層厚度</li>
+        </ul>
+
+        <h3>交錯距離 (Crossover Distance, $X_{cr}$)</h3>
+        <p>$X_{cr}$ 定義為從震源算起，直達波與折射波同時到達偵測器的距離（即直達波變為折射波先到的轉折點）。</p>
+        <p>當折射波的 $T$ 等於直達波的 $T$ ($T = X/V_1$) 時，該距離為 $X_{cr}$：</p>
+        
+        <div class="math-box">
+            $$ \frac{X_{cr}}{V_1} = \frac{2h \cos \theta_c}{V_1} + \frac{X_{cr}}{V_2} $$
+        </div>
+
+        <p>代入司乃爾定律 (Snell's Law): $\sin \theta_c = \frac{V_1}{V_2}$ 以及 $\cos \theta_c = \sqrt{1 - (\frac{V_1}{V_2})^2}$，整理後可得：</p>
+
+        <div class="math-box">
+            $$ X_{cr} = 2h \sqrt{\frac{V_2 + V_1}{V_2 - V_1}} $$
+        </div>
+        <p><i>註：此公式即為 PDF 中最後推導出的結果化簡版。</i></p>
+    </section>
+
+    <!-- 第二部分：ObsPy 互動工具 -->
+    <section id="obspy">
+        <h2>2. 地震波形下載與繪圖 (ObsPy)</h2>
+        <p>此工具使用 Python 的 ObsPy 套件，透過 IRIS FDSN 下載指定測站的地震波形並繪製圖表。您可以在下方直接操作。</p>
+        
+        <div class="iframe-container">
+            <!-- 嵌入 HuggingFace Space 1 -->
+            <iframe src="https://u11310021-homework1.hf.space" title="ObsPy Earthquake Plotter"></iframe>
+        </div>
+        <p>原始程式碼參考：<a href="https://huggingface.co/spaces/u11310021/homework1" target="_blank">HuggingFace Space</a></p>
+    </section>
+
+    <!-- 第三部分：重力修正 -->
+    <section id="gravity">
+        <h2>3. 自由空間重力異常 (Free-air Gravity Anomaly)</h2>
+        <p>輸入經緯度與高程，計算重力修正值。</p>
+        
+        <div class="iframe-container" style="height: 600px;">
+            <!-- 嵌入 HuggingFace Space 2 -->
+            <iframe src="https://u11310021-freeair-gravity.hf.space" title="Free Air Gravity Calculator"></iframe>
+        </div>
+        <p>相關理論：$g_{fa} = g_{obs} - g_{th} + 0.3086h$</p>
+    </section>
+
+    <!-- 第四部分：PyGMT 與板塊 -->
+    <section id="pygmt">
+        <h2>4. 納斯卡板塊邊界繪製 (PyGMT)</h2>
+        <p>利用 PyGMT 繪製納斯卡板塊 (Nazca Plate) 及其周邊邊界（聚合型、分離型）。這展示了南美洲西部的獨特地形景觀，包含海溝與安地斯山脈。</p>
+        
+        <div style="text-align: center; margin: 20px 0;">
+            <!-- 這裡可以用 img 標籤放入你 Github repo 裡的產出圖片，這裡先用文字代替 -->
+            <p><i>請參閱下方連結查看完整程式碼與繪圖成果</i></p>
+        </div>
+
+        <ul>
+            <li><strong>東部邊界：</strong> 聚合型 (秘魯-智利海溝, 安地斯山脈)</li>
+            <li><strong>西部邊界：</strong> 分離型 (東太平洋海隆)</li>
+            <li><strong>南部邊界：</strong> 分離型 (智利海隆)</li>
+        </ul>
+
+        <h3>相關資源連結</h3>
+        <p>
+            <a href="https://u11310021-bug.github.io/learn_pygmt/" class="btn" target="_blank">查看 PyGMT 學習筆記 (Github Pages)</a>
+            <a href="https://github.com/u11310021-bug/plot_plate_boundary_pygmt" class="btn" target="_blank">檢視 GitHub 原始碼 Repo</a>
+        </p>
+    </section>
+
+</div>
+
+<footer>
+    <p>&copy; 2025 地球物理學習歷程 | Created with PyGMT, ObsPy, & MathJax</p>
+</footer>
+
+</body>
+</html>
